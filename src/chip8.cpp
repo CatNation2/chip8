@@ -1,5 +1,7 @@
 #include <fstream>
 #include <iostream>
+#include <vector>
+#include <iomanip>
 
 #include "chip8.h"
 
@@ -14,7 +16,6 @@ chip8::chip8()
 
 void chip8::load_rom(const std::string& rom)
 {
-    std::string txt;
     std::ifstream rom_file(rom, std::ios::binary | std::ios::ate);
     if (!rom_file.is_open())
         return;
@@ -22,18 +23,32 @@ void chip8::load_rom(const std::string& rom)
     std::streamsize size = rom_file.tellg();
     rom_file.seekg(0, std::ios::beg);
 
-    std::vector<char> buffer(size);
-    if (!rom_file.read(buffer.data(), size))
+    if (0x200 + size > 4096)
+    {
+        std::cerr << "ROM too large!\n";
+        return;
+    }
+
+    std::vector<uint8_t> buffer(size);
+
+    if (!rom_file.read((char*)(buffer.data()), size))
     {
         std::cerr << "Failed to read ROM\n";
         return;
     }
 
-    // Load into memory starting at 0x200
     for (size_t i = 0; i < buffer.size(); i++)
     {
-        memory[0x200 + i] = static_cast<uint32_t>(buffer[i]);
-    }
+        std::cout
+            << "0x"
+            << std::hex << std::uppercase
+            << std::setw(2) << std::setfill('0')
+            << (int)buffer[i]
+            << " ";
 
+        if (i % 16 == 15)
+            std::cout << "\n";
+    }
 }
+
 
