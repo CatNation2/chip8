@@ -10,8 +10,6 @@ class chip8
 public:
     uint16_t ip;
     uint16_t pc;
-    uint16_t opcode;
-
     uint16_t stack[16];
     uint16_t sp;
 
@@ -21,6 +19,7 @@ public:
     chip8();
 
     void load_rom(const std::string& rom);
+    bool cycle();
 };
 
 
